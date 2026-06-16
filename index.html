@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Müzik Paylaş</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #999;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2rem;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-area input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .upload-area p {
+            color: #666;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .upload-area .main-text {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .music-card {
+            background: #f8f9ff;
+            border: 1px solid #e0e0ff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .music-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .music-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+            word-break: break-word;
+        }
+
+        .music-time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .link-box {
+            background: white;
+            border: 1px solid #e0e0ff;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 8px;
+        }
+
+        .link-text {
+            flex: 1;
+            font-size: 12px;
+            color: #667eea;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            background: #f8f9ff;
+            padding: 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #764ba2;
+        }
+
+        .counter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .counter-badge {
+            background: #e8f0ff;
+            color: #667eea;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .counter-badge.expired {
+            background: #ffe8e8;
+            color: #e74c3c;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 4px;
+            background: #e0e0ff;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        .progress-fill.expired {
+            background: #e74c3c;
+        }
+
+        .delete-btn {
+            background: #ffe8e8;
+            color: #e74c3c;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .player-card {
+            background: #f8f9ff;
+            border: 1px solid #e0e0ff;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .player-icon {
+            font-size: 64px;
+            margin-bottom: 1rem;
+        }
+
+        .player-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+            word-break: break-word;
+        }
+
+        .player-subtitle {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 1.5rem;
+        }
+
+        audio {
+            width: 100%;
+            margin-bottom: 1.5rem;
+            height: 32px;
+        }
+
+        .play-info {
+            background: white;
+            border: 1px solid #e0e0ff;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .play-info strong {
+            color: #667eea;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .no-music {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-row .delete-btn {
+            flex: 1;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .tab-content {
+                padding: 1.5rem;
+            }
+
+            .music-card {
+                padding: 1rem;
+            }
+
+            .link-box {
+                flex-direction: column;
+            }
+
+            .copy-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 Demo Müzik Paylaş</h1>
+            <p>3 dinlemeli güvenli paylaşım</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('uploader')">📤 Yükle</button>
+            <button class="tab-btn" onclick="switchTab('player')">🎧 Dinle</button>
+        </div>
+
+        <div id="uploader" class="tab-content active">
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">🎵</div>
+                <p class="main-text">Müzik dosyası seç</p>
+                <p>MP3, WAV, M4A veya diğer ses formatları</p>
+                <input type="file" id="fileInput" accept="audio/*" onchange="handleFileUpload(event)">
+            </div>
+
+            <div id="musicList"></div>
+            <div id="emptyUpload" class="empty-state">
+                <div class="empty-icon">🎧</div>
+                <div class="no-music">Henüz dosya yüklenmedi</div>
+                <p>Müziğini yükleyerek başla</p>
+            </div>
+        </div>
+
+        <div id="player" class="tab-content">
+            <div id="playerView"></div>
+            <div id="emptyPlayer" class="empty-state">
+                <div class="empty-icon">🔗</div>
+                <div class="no-music">Dinlemek için bir link aç</div>
+                <p>Paylaştığın linki tarayıcıda aç</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let files = JSON.parse(localStorage.getItem('demoMusicFiles')) || {};
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tab === 'player') {
+                updatePlayerView();
+            }
+        }
+
+        function generateUniqueId() {
+            return Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const fileId = generateUniqueId();
+                const shareLink = `${window.location.href.split('?')[0]}?share=${fileId}`;
+                
+                files[fileId] = {
+                    name: file.name.replace(/\.[^/.]+$/, ''),
+                    data: e.target.result,
+                    listens: 0,
+                    maxListens: 3,
+                    created: new Date().toLocaleString('tr-TR'),
+                    link: shareLink
+                };
+                
+                localStorage.setItem('demoMusicFiles', JSON.stringify(files));
+                event.target.value = '';
+                renderMusicList();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Link kopyalandı!');
+            });
+        }
+
+        function deleteFile(fileId) {
+            if (confirm('Bu dosyayı silmek istediğine emin misin?')) {
+                delete files[fileId];
+                localStorage.setItem('demoMusicFiles', JSON.stringify(files));
+                renderMusicList();
+            }
+        }
+
+        function renderMusicList() {
+            const container = document.getElementById('musicList');
+            const empty = document.getElementById('emptyUpload');
+            
+            if (Object.keys(files).length === 0) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            
+            empty.style.display = 'none';
+            container.innerHTML = Object.entries(files).map(([fileId, file]) => {
+                const isExpired = file.listens >= file.maxListens;
+                const progress = (file.listens / file.maxListens) * 100;
+                
+                return `
+                    <div class="music-card">
+                        <div class="music-card-header">
+                            <div>
+                                <div class="music-name">${file.name}</div>
+                                <div class="music-time">📅 ${file.created}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="link-box">
+                            <div class="link-text">${file.link}</div>
+                            <button class="copy-btn" onclick="copyToClipboard('${file.link}')">Kopyala</button>
+                        </div>
+                        
+                        <div class="counter">
+                            <div class="counter-badge ${isExpired ? 'expired' : ''}">
+                                🎧 ${file.listens}/${file.maxListens}
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill ${isExpired ? 'expired' : ''}" style="width: ${progress}%"></div>
+                            </div>
+                            ${isExpired ? '<span style="font-size: 11px; color: #e74c3c; font-weight: 600;">SİLİNDİ</span>' : ''}
+                        </div>
+                        
+                        <div class="action-row">
+                            <button class="delete-btn" onclick="deleteFile('${fileId}')">🗑️ Sil</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updatePlayerView() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const shareId = urlParams.get('share');
+            
+            const playerView = document.getElementById('playerView');
+            const emptyPlayer = document.getElementById('emptyPlayer');
+            
+            if (!shareId || !files[shareId]) {
+                playerView.innerHTML = '';
+                emptyPlayer.style.display = 'block';
+                return;
+            }
+            
+            const file = files[shareId];
+            const isExpired = file.listens >= file.maxListens;
+            
+            playerView.innerHTML = `
+                <div class="player-card">
+                    <div class="player-icon">🎵</div>
+                    <div class="player-title">${file.name}</div>
+                    <div class="player-subtitle">Demo Müzik</div>
+                    
+                    <audio controls ${isExpired ? 'disabled' : ''} style="opacity: ${isExpired ? 0.5 : 1};">
+                        <source src="${file.data}" type="audio/mpeg">
+                    </audio>
+                    
+                    <button class="button" onclick="playAndTrack('${shareId}')" ${isExpired ? 'disabled' : ''} style="width: 100%; ${isExpired ? 'opacity: 0.5; cursor: not-allowed;' : ''}">
+                        ${isExpired ? '❌ Dinleme Hakkı Sona Erdi' : '▶️ Dinlemeyi Başlat (' + (file.maxListens - file.listens) + ' Kalan)'}
+                    </button>
+                    
+                    <div class="play-info">
+                        <strong>📢 Bilgi:</strong> Bu müzik, 3 dinlemeden sonra otomatik olarak erişime kapalı hale gelecektir.
+                    </div>
+                </div>
+            `;
+            
+            emptyPlayer.style.display = 'none';
+        }
+
+        function playAndTrack(fileId) {
+            if (files[fileId].listens < files[fileId].maxListens) {
+                files[fileId].listens++;
+                localStorage.setItem('demoMusicFiles', JSON.stringify(files));
+                updatePlayerView();
+            }
+        }
+
+        renderMusicList();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('share')) {
+            setTimeout(() => switchTab('player'), 100);
+        }
+    </script>
+</body>
+</html>
